@@ -1,0 +1,330 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Banco probador a escala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+/* Layout: maqueta a escala (vista ortográfica, mm reales) a la izquierda; controles y cotas a la derecha; tabla de posiciones abajo */
+:root {
+  --bg: #eceff2; --panel: #ffffff; --fg: #1a1f25; --muted: #5a6470; --line: #d3d8de;
+  --accent: #b86d0e; --accent-soft: #f6e6cf; --scene: #dfe3e8;
+  --ok: #2f7a3e; --ok-soft: #e1f0e3; --warn: #9a6200; --warn-soft: #f8ecd3;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11151a; --panel: #192027; --fg: #e5e9ee; --muted: #93a0ad; --line: #2a333d;
+  --accent: #f0a540; --accent-soft: #3a2c17; --scene: #0e1317;
+  --ok: #7cc98a; --ok-soft: #1b2e20; --warn: #f0b860; --warn-soft: #33270f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11151a; --panel: #192027; --fg: #e5e9ee; --muted: #93a0ad; --line: #2a333d;
+  --accent: #f0a540; --accent-soft: #3a2c17; --scene: #0e1317;
+  --ok: #7cc98a; --ok-soft: #1b2e20; --warn: #f0b860; --warn-soft: #33270f; color-scheme: dark }
+html, body { background: var(--bg); color: var(--fg); }
+body { font-family: var(--f-body); font-size: 15px; line-height: 1.5; padding: 20px 16px 32px; }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 16px; }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: 30px; margin: 0; text-wrap: balance; }
+header p { margin: 2px 0 0; color: var(--muted); max-width: 72ch; }
+.main { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 980px) { .main { grid-template-columns: minmax(0,1fr) 340px; } }
+.stage { position: relative; align-self: start; border-radius: 12px; overflow: hidden; background: var(--scene); border: 1px solid var(--line); min-width: 0; }
+.stage canvas { display: block; width: 100%; touch-action: none; cursor: grab; }
+.views { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+.btn { font: inherit; font-size: 13.5px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 500; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.panel, .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 16px; align-content: start; min-width: 0; }
+.group { display: grid; gap: 8px; }
+.label { font-family: var(--f-display); font-weight: 500; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.small { font-size: 12.5px; color: var(--muted); margin: 0; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.rowv { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rowv b { font-family: var(--f-mono); font-weight: 500; font-size: 17px; }
+.checks { display: grid; gap: 6px; }
+.checks label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tile { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; gap: 2px; }
+.tile .k { font-size: 12px; color: var(--muted); }
+.tile .v { font-family: var(--f-mono); font-size: 17px; font-variant-numeric: tabular-nums; }
+.diag { border-radius: 8px; padding: 10px 12px; font-size: 14px; border: 1px solid; }
+.diag.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+.diag.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+h2 { font-family: var(--f-display); font-weight: 600; font-size: 22px; margin: 0; }
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12.5px; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 7px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+td.num { font-family: var(--f-mono); white-space: nowrap; }
+.note { font-size: 13px; color: var(--muted); margin: 0; max-width: 78ch; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Banco probador a escala</h1>
+    <p>Todo está en milímetros reales sobre tu base de 270 × 170 mm. La cuadrícula de la madera es de 10 mm, con línea gruesa cada 50. Las medidas que no me pasaste están marcadas como supuestas en la tabla.</p>
+  </header>
+  <div class="main">
+    <div class="stage" id="stage">
+      <canvas id="c" aria-label="Maqueta a escala del banco de pruebas"></canvas>
+      <div class="views" role="group" aria-label="Vistas">
+        <button class="btn" type="button" data-v="iso" aria-pressed="true">Perspectiva</button>
+        <button class="btn" type="button" data-v="top" aria-pressed="false">Planta</button>
+        <button class="btn" type="button" data-v="front" aria-pressed="false">Frente</button>
+        <button class="btn" type="button" data-v="side" aria-pressed="false">Lateral</button>
+      </div>
+    </div>
+    <aside class="panel">
+      <div class="group">
+        <div class="rowv"><label class="label" for="ang">Inclinación de la consola</label><b id="angv">25°</b></div>
+        <input type="range" id="ang" min="15" max="75" step="1" value="25">
+        <p class="small">Ángulo de la cara respecto de la madera. 25° es casi acostada; 65° equivale a "25° desde la vertical".</p>
+      </div>
+      <div class="group">
+        <div class="label">Consola resultante</div>
+        <div class="tiles">
+          <div class="tile"><span class="k">Ancho</span><span class="v">176 mm</span></div>
+          <div class="tile"><span class="k">Fondo sobre la madera</span><span class="v" id="o-d">—</span></div>
+          <div class="tile"><span class="k">Altura al frente</span><span class="v" id="o-hf">—</span></div>
+          <div class="tile"><span class="k">Altura atrás</span><span class="v" id="o-hr">—</span></div>
+          <div class="tile"><span class="k">Cara inclinada</span><span class="v">176 × 54</span></div>
+          <div class="tile"><span class="k">Libre hasta portafocos</span><span class="v" id="o-gap">—</span></div>
+        </div>
+        <div class="diag ok" id="diag">—</div>
+      </div>
+      <div class="group">
+        <div class="label">Mostrar</div>
+        <div class="checks">
+          <label><input type="checkbox" id="k-x"> Consola transparente (ver cuerpos y pines)</label>
+          <label><input type="checkbox" id="k-b" checked> Focos colocados (Ø 60 mm)</label>
+          <label><input type="checkbox" id="k-p" checked> Ficha enchufada y espacio para la mano</label>
+          <label><input type="checkbox" id="k-l" checked> Nombres</label>
+        </div>
+      </div>
+      <p class="small">Arrastrá para girar, rueda o pellizco para acercar.</p>
+    </aside>
+  </div>
+
+  <section class="card">
+    <h2>Posiciones sobre la madera</h2>
+    <p class="note">Coordenadas en mm desde la esquina trasera izquierda de la base: X hacia la derecha, Y hacia vos.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Pieza</th><th>Tamaño en planta</th><th>X</th><th>Y</th><th>Alto</th><th>Dato</th></tr></thead>
+        <tbody>
+          <tr><td>Cajita de derivaciones (fusible + piloto verde)</td><td class="num">80 × 68</td><td class="num">8 – 88</td><td class="num">8 – 76</td><td class="num">40</td><td>tamaño propuesto</td></tr>
+          <tr><td>Portafoco 1</td><td class="num">75 × 68</td><td class="num">96 – 171</td><td class="num">8 – 76</td><td class="num">52</td><td>alto supuesto</td></tr>
+          <tr><td>Portafoco 2</td><td class="num">75 × 68</td><td class="num">181 – 256</td><td class="num">8 – 76</td><td class="num">52</td><td>alto supuesto</td></tr>
+          <tr><td>Consola</td><td class="num" id="t-c">—</td><td class="num">8 – 184</td><td class="num" id="t-cz">—</td><td class="num" id="t-ch">—</td><td>calculada</td></tr>
+          <tr><td>Enchufe hembra</td><td class="num">62 × 62</td><td class="num">200 – 262</td><td class="num">100 – 162</td><td class="num">28</td><td>cuadrado y alto supuestos</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h2>Calados en la cara de la consola</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Pieza</th><th>Calado (ancho × alto)</th><th>Centro desde el borde izquierdo</th><th>Fondo detrás del panel</th></tr></thead>
+        <tbody>
+          <tr><td>Módulo V/A</td><td class="num">62,4 × 37,4</td><td class="num">45</td><td class="num">38 + 10 cables</td></tr>
+          <tr><td>Tecla de 3 posiciones (S1)</td><td class="num">10,8 × 22,3</td><td class="num">101</td><td class="num">20 + 10 pines + 12 terminal</td></tr>
+          <tr><td>Tecla bipolar (S2)</td><td class="num">22,3 × 26,3</td><td class="num">135</td><td class="num">12 + 10 pines + 12 terminal</td></tr>
+          <tr><td>Piloto rojo</td><td class="num">Ø 10,3</td><td class="num">162</td><td class="num">30 supuesto</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Todos los calados van centrados en el alto de la cara (27 mm desde el borde inferior). Suman 0,3–0,4 mm de holgura de impresión. En la zona de las teclas y el módulo, el panel tiene que tener 1,5–2 mm de espesor para que traben las orejas.</p>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+const $ = id => document.getElementById(id);
+const BW = 270, BD = 170, BT = 50;
+const X = x => x - BW / 2, Z = z => z - BD / 2;
+const CON = { x0: 8, w: 176, zf: 162, L: 54, wall: 4 };
+const PARTS = [
+  { id: 'mod', x: 45, cw: 62, ch: 37, bw: 70, bh: 42, bt: 2, body: 38, extra: 10 },
+  { id: 's1', x: 101, cw: 10.5, ch: 22, bw: 14, bh: 31, bt: 2, body: 20, pins: 10, extra: 12 },
+  { id: 's2', x: 135, cw: 22, ch: 26, bw: 26, bh: 31, bt: 2.5, body: 12, pins: 10, extra: 12 },
+  { id: 'led', x: 162, cw: 10, ch: 10, bw: 13, bh: 13, bt: 2, body: 30, extra: 0, round: true }
+];
+const depth = p => p.body + (p.pins || 0) + p.extra;
+
+const canvas = $('c'), stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -2000, 4000);
+function sceneColor() { scene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--scene').trim() || '#0e1317'); }
+sceneColor();
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sceneColor); } catch (e) {}
+new MutationObserver(sceneColor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+scene.add(new THREE.HemisphereLight(0xffffff, 0x555049, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.6); sun.position.set(-200, 400, 300); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 10, far: 1200 }); scene.add(sun);
+
+function tex(w, h, draw) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; }
+const std = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: .7 }, o));
+function box(w, h, d, mat, x, y, z, parent) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (parent || scene).add(m); return m; }
+function cyl(r1, r2, h, mat, x, y, z, parent, seg = 32) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat); m.position.set(x, y, z); m.castShadow = true; (parent || scene).add(m); return m; }
+
+/* base de madera con cuadrícula de 10 mm */
+const gridTex = tex(1080, 680, (g, w, h) => {
+  g.fillStyle = '#b98b55'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) { g.strokeStyle = 'rgba(90,55,20,' + (0.04 + Math.random() * 0.06) + ')'; g.lineWidth = 1 + Math.random() * 2; const y = Math.random() * h; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 60) g.lineTo(x, y + Math.sin(x / 90 + i) * 3); g.stroke(); }
+  for (let x = 0; x <= 270; x += 10) { g.strokeStyle = x % 50 ? 'rgba(40,25,10,.22)' : 'rgba(40,25,10,.6)'; g.lineWidth = x % 50 ? 1 : 2; g.beginPath(); g.moveTo(x * 4, 0); g.lineTo(x * 4, h); g.stroke(); }
+  for (let y = 0; y <= 170; y += 10) { g.strokeStyle = y % 50 ? 'rgba(40,25,10,.22)' : 'rgba(40,25,10,.6)'; g.lineWidth = y % 50 ? 1 : 2; g.beginPath(); g.moveTo(0, y * 4); g.lineTo(w, y * 4); g.stroke(); }
+});
+const wood = std(0xa87a48);
+const board = new THREE.Mesh(new THREE.BoxGeometry(BW, BT, BD), [wood, wood, std(0xffffff, { map: gridTex }), wood, wood, wood]);
+board.position.y = -BT / 2; board.receiveShadow = true; scene.add(board);
+
+/* etiquetas */
+const labels = new THREE.Group(); scene.add(labels);
+function label(text, x, y, z, hmm = 9, color = '#11161b', bg = 'rgba(255,255,255,.88)') {
+  const pad = 14, fs = 44, c = document.createElement('canvas'); let g = c.getContext('2d');
+  g.font = '600 ' + fs + 'px "Barlow Condensed", "Arial Narrow", sans-serif'; const tw = Math.ceil(g.measureText(text).width);
+  c.width = tw + pad * 2; c.height = fs + pad; g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+  g.font = '600 ' + fs + 'px "Barlow Condensed", "Arial Narrow", sans-serif'; g.fillStyle = color; g.textBaseline = 'middle'; g.fillText(text, pad, c.height / 2 + 2);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); s.renderOrder = 10;
+  s.scale.set(hmm * c.width / c.height, hmm, 1); s.position.set(x, y, z); return s;
+}
+
+/* cajita de derivaciones */
+const grey = std(0x8d949b), dark = std(0x24282d, { roughness: .5 });
+box(80, 40, 68, grey, X(48), 20, Z(42));
+box(84, 3, 72, std(0x7b8289), X(48), 41.5, Z(42));
+cyl(6.5, 6.5, 3, dark, X(30), 44, Z(42));
+const gLens = new THREE.Mesh(new THREE.SphereGeometry(5, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2bd155, emissive: 0x1a8a35 }));
+gLens.position.set(X(30), 45, Z(42)); scene.add(gLens);
+const gland = cyl(7, 7, 14, dark, X(1), 20, Z(42)); gland.rotation.z = Math.PI / 2;
+const cab = cyl(4, 4, 46, std(0x9aa0a6), X(-28), 20, Z(42)); cab.rotation.z = Math.PI / 2;
+
+/* portafocos y focos */
+const porc = std(0xf1eee6, { roughness: .4 });
+const bulbs = new THREE.Group(); scene.add(bulbs);
+[133.5, 218.5].forEach((cx, i) => {
+  const b = cyl(1, 1, 12, porc, X(cx), 6, Z(42), null, 48); b.scale.set(37.5, 1, 34);
+  cyl(22, 24, 40, porc, X(cx), 32, Z(42));
+  cyl(14, 14, 2, std(0xc9a24a, { metalness: .8, roughness: .3 }), X(cx), 52.5, Z(42));
+  const prof = [[13, 0], [14, 20], [22, 40], [29, 58], [30, 70], [27, 84], [18, 95], [0.01, 100]].map(p => new THREE.Vector2(p[0], p[1]));
+  const glass = new THREE.Mesh(new THREE.LatheGeometry(prof, 36), new THREE.MeshStandardMaterial({ color: 0xfff6dd, transparent: true, opacity: .45, roughness: .1, depthWrite: false }));
+  glass.position.set(X(cx), 42, Z(42)); bulbs.add(glass);
+});
+
+/* enchufe hembra */
+box(62, 28, 62, std(0xf3f2ee, { roughness: .4 }), X(231), 14, Z(131));
+[[-7, -5, -.5], [7, -5, .5], [0, 9, 0]].forEach(s => { const m = box(2.2, 1, 8, dark, X(231) + s[0], 28.2, Z(131) + s[1]); m.rotation.y = s[2]; });
+const plug = new THREE.Group(); scene.add(plug);
+box(36, 24, 36, dark, X(231), 42, Z(131), plug);
+cyl(4, 4, 50, dark, X(231), 78, Z(131), plug);
+const zone = new THREE.Mesh(new THREE.CylinderGeometry(48, 48, 34, 48, 1, true), new THREE.MeshBasicMaterial({ color: 0x3aa0ff, transparent: true, opacity: .13, side: THREE.DoubleSide, depthWrite: false }));
+zone.position.set(X(231), 46, Z(131)); plug.add(zone);
+
+/* cotas generales */
+function dimLine(a, b) { const g = new THREE.BufferGeometry().setFromPoints([a, b]); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x2a6fb8 })); scene.add(l); }
+dimLine(new THREE.Vector3(X(0), 0.5, Z(182)), new THREE.Vector3(X(270), 0.5, Z(182)));
+dimLine(new THREE.Vector3(X(282), 0.5, Z(0)), new THREE.Vector3(X(282), 0.5, Z(170)));
+scene.add(label('270 mm', X(135), 0.5, Z(190), 9, '#fff', 'rgba(42,111,184,.95)'));
+scene.add(label('170 mm', X(296), 0.5, Z(85), 9, '#fff', 'rgba(42,111,184,.95)'));
+labels.add(label('Derivaciones + fusible', X(48), 58, Z(42)));
+labels.add(label('PF1', X(133.5), 152, Z(42)));
+labels.add(label('PF2', X(218.5), 152, Z(42)));
+labels.add(label('Enchufe', X(231), 112, Z(131)));
+
+/* consola paramétrica */
+let conG = null, conLabel = null, conMat = std(0x3a4149, { roughness: .55 });
+function compute(aDeg) {
+  const a = aDeg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), L = CON.L;
+  let hf = 15, D = L * c;
+  PARTS.forEach(p => {
+    const lo = L / 2 - p.ch / 2, hi = L / 2 + p.ch / 2, d = depth(p);
+    hf = Math.max(hf, d * c - lo * s + CON.wall);
+    D = Math.max(D, hi * c + d * s);
+  });
+  D += CON.wall; hf = Math.ceil(hf); D = Math.ceil(D);
+  return { a, c, s, hf, D, hr: Math.round(hf + L * s) };
+}
+function buildConsole(aDeg) {
+  if (conG) { scene.remove(conG); conG.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  if (conLabel) labels.remove(conLabel);
+  const k = compute(aDeg), L = CON.L;
+  conG = new THREE.Group(); scene.add(conG);
+  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0, k.hf); sh.lineTo(L * k.c, k.hf + L * k.s); sh.lineTo(k.D, k.hf + L * k.s); sh.lineTo(k.D, 0); sh.closePath();
+  const shell = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: CON.w, bevelEnabled: false }), conMat);
+  shell.rotation.y = Math.PI / 2; shell.position.set(X(CON.x0), 0, Z(CON.zf)); shell.castShadow = true; conG.add(shell);
+  const face = new THREE.Group(); face.position.set(X(CON.x0), k.hf, Z(CON.zf)); face.rotation.x = k.a; conG.add(face);
+  const bez = std(0x15181b, { roughness: .4 }), bodyM = std(0xd9822b, { transparent: true, opacity: .9 }), pinM = std(0xd8dce0, { metalness: .8, roughness: .3 });
+  PARTS.forEach(p => {
+    const z = -L / 2;
+    if (p.round) {
+      cyl(6.5, 6.5, p.bt, bez, p.x, p.bt / 2, z, face);
+      const d = new THREE.Mesh(new THREE.SphereGeometry(4.6, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xff3b30, emissive: 0x8a1510 })); d.position.set(p.x, p.bt, z); face.add(d);
+      cyl(5, 5, p.body, bodyM, p.x, -p.body / 2, z, face);
+      return;
+    }
+    box(p.bw, p.bt, p.bh, bez, p.x, p.bt / 2, z, face);
+    box(p.cw, p.body, p.ch, bodyM, p.x, -p.body / 2, z, face);
+    if (p.pins) box(p.cw * .7, p.pins, p.ch * .75, pinM, p.x, -p.body - p.pins / 2, z, face);
+    if (p.id === 'mod') {
+      const t = tex(256, 128, (g, w, h) => { g.fillStyle = '#1f5a9e'; g.fillRect(0, 0, w, h); g.fillStyle = '#eaf4ff'; g.font = '500 34px monospace'; g.fillText('220.0 V', 20, 44); g.fillText('0.136 A', 20, 96); });
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(56, 30), new THREE.MeshBasicMaterial({ map: t })); scr.rotation.x = -Math.PI / 2; scr.position.set(p.x, p.bt + .1, z); face.add(scr);
+    } else {
+      const r = box(p.cw - 1, 3, p.ch - 2, std(0x2c3035, { roughness: .4 }), p.x, p.bt + 1, z, face); r.rotation.x = p.id === 's2' ? .12 : 0;
+    }
+  });
+  conLabel = label('Consola ' + aDeg + '°', X(CON.x0 + CON.w / 2), k.hr + 22, Z(CON.zf - k.D / 2)); labels.add(conLabel);
+  const gap = (CON.zf - k.D) - 76;
+  $('angv').textContent = aDeg + '°'; $('o-d').textContent = k.D + ' mm'; $('o-hf').textContent = k.hf + ' mm'; $('o-hr').textContent = k.hr + ' mm'; $('o-gap').textContent = gap + ' mm';
+  $('t-c').textContent = '176 × ' + k.D; $('t-cz').textContent = (CON.zf - k.D) + ' – ' + CON.zf; $('t-ch').textContent = k.hf + ' / ' + k.hr;
+  const d = $('diag');
+  if (gap < 12) { d.className = 'diag warn'; d.textContent = 'Quedan ' + gap + ' mm entre la consola y los portafocos: muy justo para pasar cables y para el calor de los focos.'; }
+  else { d.className = 'diag ok'; d.textContent = 'Entra. Quedan ' + gap + ' mm entre la consola y los portafocos, y el vidrio de los focos queda a ' + (gap + 4) + ' mm de la consola.'; }
+}
+
+/* cámara */
+const cam = { theta: 0.62, phi: 0.98, zoom: 1, target: new THREE.Vector3(6, 34, 0) };
+const VIEWS = { iso: [0.62, 0.98], top: [0, 0.001], front: [0, Math.PI / 2], side: [Math.PI / 2, Math.PI / 2] };
+function place() {
+  cam.phi = Math.min(Math.PI / 2, Math.max(0.001, cam.phi)); cam.zoom = Math.min(6, Math.max(0.5, cam.zoom));
+  const r = 800; camera.position.set(cam.target.x + r * Math.sin(cam.phi) * Math.sin(cam.theta), cam.target.y + r * Math.cos(cam.phi), cam.target.z + r * Math.sin(cam.phi) * Math.cos(cam.theta));
+  camera.lookAt(cam.target); camera.zoom = cam.zoom; camera.updateProjectionMatrix(); draw();
+}
+function resize() {
+  const w = stage.clientWidth, h = Math.round(Math.min(680, Math.max(340, w * 0.68)));
+  renderer.setSize(w, h, false); canvas.style.height = h + 'px';
+  const half = 150, asp = w / h; const hh = asp > 1.45 ? half / asp * 1.45 : half * 1.45 / asp;
+  camera.left = -hh * asp; camera.right = hh * asp; camera.top = hh; camera.bottom = -hh; place();
+}
+let raf = 0; function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; renderer.render(scene, camera); }); }
+function setView(v) { [cam.theta, cam.phi] = VIEWS[v]; cam.zoom = 1; document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); place(); }
+document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+const ptrs = new Map(); let pinch = 0;
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 2) { const a = [...ptrs.values()]; pinch = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); } });
+canvas.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 1) { cam.theta -= dx * 0.006; cam.phi -= dy * 0.006; document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', 'false')); }
+  else if (ptrs.size === 2) { const a = [...ptrs.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); if (pinch) cam.zoom *= d / pinch; pinch = d; }
+  place();
+});
+['pointerup', 'pointercancel'].forEach(t => canvas.addEventListener(t, e => { ptrs.delete(e.pointerId); pinch = 0; }));
+canvas.addEventListener('wheel', e => { e.preventDefault(); cam.zoom *= Math.exp(-e.deltaY * 0.001); place(); }, { passive: false });
+
+/* controles */
+$('ang').addEventListener('input', e => { buildConsole(+e.target.value); draw(); });
+$('k-x').addEventListener('change', e => { conMat.transparent = e.target.checked; conMat.opacity = e.target.checked ? .28 : 1; conMat.depthWrite = !e.target.checked; conMat.needsUpdate = true; draw(); });
+$('k-b').addEventListener('change', e => { bulbs.visible = e.target.checked; draw(); });
+$('k-p').addEventListener('change', e => { plug.visible = e.target.checked; draw(); });
+$('k-l').addEventListener('change', e => { labels.visible = e.target.checked; draw(); });
+
+function start() { buildConsole(25); new ResizeObserver(resize).observe(stage); resize(); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(start, start); else start();
+})();
+</script>
+
+</body></html>

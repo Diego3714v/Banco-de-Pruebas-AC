@@ -1,0 +1,356 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cableado del banco probador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+/* Layout: pasos a la derecha (arriba en el celu); plano de la base, regleta y vista trasera de la consola a la izquierda. Los dibujos son superficies físicas (madera, plástico) con colores fijos. */
+:root {
+  --bg: #eceff2; --panel: #ffffff; --fg: #1a1f25; --muted: #5a6470; --line: #d3d8de;
+  --accent: #b86d0e; --accent-soft: #f6e6cf; --ok: #2f7a3e; --ok-soft: #e1f0e3;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11151a; --panel: #192027; --fg: #e5e9ee; --muted: #93a0ad; --line: #2a333d;
+  --accent: #f0a540; --accent-soft: #3a2c17; --ok: #7cc98a; --ok-soft: #1b2e20; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11151a; --panel: #192027; --fg: #e5e9ee; --muted: #93a0ad; --line: #2a333d;
+  --accent: #f0a540; --accent-soft: #3a2c17; --ok: #7cc98a; --ok-soft: #1b2e20; color-scheme: dark }
+html, body { background: var(--bg); color: var(--fg); }
+body { font-family: var(--f-body); font-size: 15px; line-height: 1.5; padding-block: 20px 32px; padding-inline: 16px; }
+.wrap { max-width: 1260px; margin: 0 auto; display: grid; gap: 16px; }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: 30px; margin: 0; text-wrap: balance; }
+header p { margin: 2px 0 0; color: var(--muted); max-width: 74ch; }
+.main { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 1000px) { .main { grid-template-columns: minmax(0, 1fr) 380px; } .steps { grid-column: 2; grid-row: 1; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); align-self: start; max-height: calc(100vh - 24px); overflow: auto; } .diagrams { grid-column: 1; grid-row: 1; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.diagrams { display: grid; gap: 16px; min-width: 0; }
+h2 { font-family: var(--f-display); font-weight: 600; font-size: 21px; margin: 0; }
+.cap { font-size: 13px; color: var(--muted); margin: 0; max-width: 80ch; }
+.scroll { overflow-x: auto; }
+.scroll svg { display: block; width: 100%; min-width: 680px; height: auto; }
+.scroll svg.narrow { min-width: 420px; max-width: 620px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 22px; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+.steps { gap: 12px; }
+.stepnav { display: grid; gap: 4px; }
+.stepbtn { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; text-align: left; font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--fg); cursor: pointer; }
+.stepbtn:hover { background: var(--bg); }
+.stepbtn[aria-current="step"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 500; }
+.stepbtn .n { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.stepbtn .tick { font-size: 13px; color: var(--ok); }
+.detail { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 8px; }
+.detail h3 { font-family: var(--f-display); font-weight: 600; font-size: 20px; margin: 0; }
+.detail ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.detail li { max-width: 62ch; }
+.row { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.btn { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+.btn:disabled { opacity: .4; cursor: default; }
+.done { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg text { font-family: var(--f-body); }
+svg .tl { fill: var(--fg); }
+svg .tm { fill: var(--muted); }
+svg [data-w] { transition: opacity .15s; }
+svg.focus [data-w]:not(.on) { opacity: .1; }
+svg.focus [data-w].on .core { stroke-width: var(--sw-on); }
+svg [data-c].on .shape { stroke: #e36a00; stroke-width: var(--hl); }
+@media (prefers-reduced-motion: reduce) { svg [data-w] { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Cableado del banco probador</h1>
+    <p>Seguí los pasos en orden. Al elegir uno se resaltan sus cables en los tres dibujos. Las posiciones salen de tus fotos; las distancias son aproximadas.</p>
+  </header>
+  <div class="main">
+    <aside class="card steps" aria-label="Pasos de cableado">
+      <div class="stepnav" id="nav"></div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+    </aside>
+    <div class="diagrams">
+      <section class="card">
+        <h2>Plano de la base</h2>
+        <div class="scroll"><svg id="plan" viewBox="-24 -14 304 192" role="img" aria-label="Vista de arriba de la base con la cajita, los portafocos, el enchufe y la consola"></svg></div>
+        <div class="legend">
+          <span><i style="background:#8a4b20"></i>Fase (marrón)</span>
+          <span><i style="background:#1f2328;outline:1px solid #8a9299"></i>Punto X (negro)</span>
+          <span><i style="background:#3d9be0"></i>Neutro (celeste)</span>
+          <span><i style="background:#d63a2a"></i>Fase de salida (marrón marcado en rojo)</span>
+          <span><i style="background:repeating-linear-gradient(90deg,#2f9e44 0 6px,#e3c51b 6px 12px)"></i>Tierra</span>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Regleta de 3 polos</h2>
+        <p class="cap">Cada polo une su borne de arriba (lado A) con el de abajo (lado B). Máximo 2 cables por borne, siempre con puntera. La tierra no pasa por la regleta: va directo del cable de entrada al enchufe.</p>
+        <div class="scroll"><svg id="reg" class="narrow" viewBox="0 -2 170 120" role="img" aria-label="Asignación de cables en cada polo de la regleta"></svg></div>
+      </section>
+      <section class="card">
+        <h2>Consola vista desde atrás</h2>
+        <p class="cap">Así la vas a ver mientras cableás: lo que en el frente está a la izquierda acá queda a la derecha. Las patas de S2 marcadas con * confirmalas con el téster (paso 0).</p>
+        <div class="scroll"><svg id="rear" viewBox="-18 -6 200 84" role="img" aria-label="Parte trasera de la consola con la tecla S1, el módulo, la tecla S2, el piloto rojo y el toroide"></svg></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+const BR = '#8a4b20', BL = '#3d9be0', BK = '#1f2328', RD = '#d63a2a', GY = 'gy', CT = '#2e9e5b', PL = '#7d868f';
+const DARK = '#1b2026';
+
+/* ---------- pasos ---------- */
+const STEPS = [
+  { t: 'Antes de empezar', b: [
+    'Todo desenchufado y sin focos puestos.',
+    'Cortá un tramo de 3 polos de la regleta: 1 fase con fusible, 2 neutro, 3 punto X.',
+    'En tu tecla S1, la pata del medio es el común y cada extremo cierra con la posición del lado opuesto: en II (arriba) cierra la pata de abajo; en I (abajo), la de arriba. Confirmalo igual con el téster.',
+    'En S2: con la tecla en I, buscá los dos pares de patas que cierran. Cada par es un polo; elegí en cada par cuál es "entra" y cuál "sale".',
+    'Para ahorrar bornes, varias uniones se hacen en los propios componentes: los portafocos se encadenan entre sí y el módulo toma la tensión de las patas de S1.',
+    'Regla: hasta 2 cables por borne. Si un cable fino (piloto o módulo) comparte borne con uno de 1,5 mm², retorcelos juntos y poné una sola puntera de 2,5 mm².' ] },
+  { t: 'Cable de entrada', b: [
+    'Pasá el cable por el prensacable de la caja.',
+    'Neutro al polo 2, lado A.',
+    'Fase directo a la entrada del portafusible.',
+    'Tierra: no va a la regleta. Pelá más la vaina y dejá el conductor verde-amarillo largo para llevarlo directo al enchufe (paso 10). Si no llega, sumá un cuarto polo solo para la tierra.' ] },
+  { t: 'Fusible', b: [
+    'Salida del portafusible al polo 1, lado A (marrón).',
+    'Colocá el fusible cerámico lento de 10 A.' ] },
+  { t: 'Piloto verde', b: [
+    'Una pata al polo 1, lado A, junto con el cable del fusible.',
+    'La otra al polo 2, lado A, junto con el neutro de entrada.',
+    'No tiene polaridad. Prende siempre que el banco tenga tensión y el fusible esté sano.' ] },
+  { t: 'Portafocos encadenados', b: [
+    'Polo 1 lado B al contacto central de LP1. Del central de LP1, un puente al central de LP2 (marrón). Los dos cables entran en el mismo borne del portafoco.',
+    'Polo 3 lado B a la rosca de LP1. De la rosca de LP1, un puente a la rosca de LP2 (negro).',
+    'Así salen de la caja 2 cables hacia los focos en lugar de 4.' ] },
+  { t: 'Tecla S1 (I O II)', b: [
+    'Polo 1 lado B a la pata de ABAJO, la que cierra en II, puente (marrón).',
+    'Polo 3 lado A al común, la pata del medio (negro).',
+    'Polo 2 lado B a la pata de ARRIBA, la que cierra en I, test (celeste).',
+    'No crimpees todavía el común ni la pata I: en el paso siguiente comparten faston con los cables del módulo.' ] },
+  { t: 'Módulo: tensión desde S1', b: [
+    'El módulo mide entre el punto X y neutro, y la tecla S1 ya tiene los dos: el común es X y la pata I es neutro.',
+    'Cable fino (0,75 mm²) desde la entrada de tensión del módulo al común de S1, en el mismo faston que el cable negro.',
+    'Otro cable fino desde la otra entrada de tensión del módulo a la pata I de S1, en el mismo faston que el celeste.',
+    'Un faston azul (1,5 a 2,5 mm²) acepta un cable de 1,5 más uno fino. Si el módulo trae cables propios, usá esos.' ] },
+  { t: 'Entradas de S2 y toroide', b: [
+    'Polo 3 lado B a la entrada del polo 1 de S2 (negro). Antes de crimpear el faston, pasá este cable por adentro del toroide. Es el único cable que pasa por él.',
+    'Polo 2 lado B a la entrada del polo 2 de S2 (celeste).',
+    'Fijá el toroide a la base de la consola con un precinto o una gota de silicona.' ] },
+  { t: 'Toroide al módulo', b: [
+    'Los dos cables del toroide al conector de corriente del módulo.',
+    'En alterna el orden de esos dos cables no cambia la lectura.' ] },
+  { t: 'Salida al enchufe y piloto rojo', b: [
+    'Salida del polo 1 de S2 al borne L del enchufe (marrón con un anillo de termocontraíble rojo).',
+    'Salida del polo 2 de S2 al borne N del enchufe (celeste).',
+    'Piloto rojo: una pata en cada salida de S2, compartiendo el faston con el cable principal.' ] },
+  { t: 'Tierra al enchufe', b: [
+    'El conductor de tierra del cable de entrada, directo al borne de tierra del enchufe.',
+    'Es el único cable que no pasa por ninguna tecla ni por la regleta.' ] },
+  { t: 'Pruebas sin tensión', b: [
+    'Ficha desenchufada, focos puestos, nada en el enchufe. Téster en ohms.',
+    'Entre fase y neutro de la ficha, con S2 en O: en O da alto (kΩ o más); en I da entre 10 y 80 Ω (los focos en frío); en II da alto. Si en algún caso da casi 0 Ω, hay un error: no enchufes.',
+    'S1 en II y S2 en I: fase de la ficha con L del enchufe y neutro de la ficha con N del enchufe dan casi 0 Ω.',
+    'S2 en O: esos mismos dos pares quedan abiertos.',
+    'Tierra de la ficha con tierra del enchufe: casi 0 Ω. Tierra con fase o con neutro: abierto en todas las posiciones.' ] },
+  { t: 'Primer encendido', b: [
+    'S1 en O, S2 en O, nada enchufado. Enchufá el banco: prende el verde y el módulo marca unos 220 V y 0 A.',
+    'S1 en I: los focos prenden a pleno y el módulo se apaga. Volvé a O.',
+    'S2 en I: prende el rojo y el módulo sigue en unos 220 V.',
+    'Enchufá algo chico, como un cargador: los focos apenas brillan y el módulo marca la corriente. Recién después probá II.',
+    'Tip: una etiqueta junto a S1 con PUENTE / FOCOS / TEST te evita confusiones, porque el II quedó arriba.' ] }
+];
+
+/* ---------- utilidades SVG ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(parent, tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; parent.appendChild(e); return e; }
+function wire(svg, step, color, d, w) {
+  const g = el(svg, 'g', { 'data-w': step, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  el(g, 'path', { d, stroke: '#f4f1ea', 'stroke-width': w + 0.9, opacity: .85 });
+  if (color === GY) { el(g, 'path', { class: 'core', d, stroke: '#e3c51b', 'stroke-width': w }); el(g, 'path', { d, stroke: '#2f9e44', 'stroke-width': w * .75, 'stroke-dasharray': (w * 2.2) + ' ' + (w * 2.2) }); }
+  else el(g, 'path', { class: 'core', d, stroke: color, 'stroke-width': w });
+  return g;
+}
+function txt(svg, x, y, s, size, o = {}) { return el(svg, 'text', Object.assign({ x, y, 'font-size': size, fill: DARK }, o), s); }
+
+/* ---------- plano ---------- */
+const plan = document.getElementById('plan');
+plan.style.setProperty('--sw-on', '2.2'); plan.style.setProperty('--hl', '1.4');
+el(plan, 'rect', { x: 0, y: 0, width: 270, height: 170, rx: 6, fill: '#c4884d', stroke: '#8d5a2b', 'stroke-width': 1 });
+txt(plan, 30, 14, 'Cajita', 4.4, { 'text-anchor': 'middle', class: 'tl', fill: null });
+txt(plan, 135, 177, 'Frente (vos)', 4.2, { 'text-anchor': 'middle', class: 'tm', fill: null });
+// cajita
+const box = el(plan, 'g', { 'data-c': 's1' });
+el(box, 'rect', { class: 'shape', x: 3, y: 18, width: 54, height: 60, rx: 3, fill: 'rgba(255,255,255,.38)', stroke: '#4a3a2a', 'stroke-width': .6, 'stroke-dasharray': '2 1.5' });
+const PY = i => 30 + (i - 1) * 10.6, AX = 31, BX = 47;
+['F', 'N', 'X'].forEach((n, k) => {
+  const i = k + 1;
+  el(plan, 'rect', { x: 26, y: PY(i) - 4.6, width: 26, height: 9.2, rx: 1, fill: '#f5f2ea', stroke: '#9a948a', 'stroke-width': .4 });
+  el(plan, 'circle', { cx: AX, cy: PY(i), r: 2.1, fill: '#cfc8ba', stroke: '#6d675e', 'stroke-width': .4 });
+  el(plan, 'circle', { cx: BX, cy: PY(i), r: 2.1, fill: '#cfc8ba', stroke: '#6d675e', 'stroke-width': .4 });
+  txt(plan, 39, PY(i) + 1.2, i + ' ' + n, 3.2, { 'text-anchor': 'middle', fill: '#6d675e' });
+});
+const fuseG = el(plan, 'g', { 'data-c': 's2' });
+el(fuseG, 'rect', { class: 'shape', x: 8, y: 24, width: 7, height: 26, rx: 2, fill: '#2b2e33', stroke: '#2b2e33', 'stroke-width': .4 });
+txt(plan, 11.5, 38, 'F1', 3.2, { 'text-anchor': 'middle', fill: '#fff' });
+const pvG = el(plan, 'g', { 'data-c': 's3' });
+el(pvG, 'circle', { class: 'shape', cx: 20, cy: 70, r: 3.4, fill: '#2bd155', stroke: '#1d6f35', 'stroke-width': .5 });
+txt(plan, 28, 71.2, 'piloto', 2.9);
+el(plan, 'rect', { x: 0.5, y: 56, width: 4.5, height: 9, rx: 1, fill: '#222' });
+el(plan, 'path', { d: 'M-22 60.5 L1 60.5', stroke: '#9aa0a6', 'stroke-width': 5, 'stroke-linecap': 'round' });
+txt(plan, -22, 68, 'Cable de', 3.2, { class: 'tm', fill: null }); txt(plan, -22, 72, 'entrada', 3.2, { class: 'tm', fill: null });
+// portafocos
+[['LP1', 130], ['LP2', 226]].forEach(([n, cx]) => {
+  const g = el(plan, 'g', { 'data-c': 's4' });
+  el(g, 'ellipse', { class: 'shape', cx, cy: 46, rx: 37, ry: 34, fill: '#f7f5f0', stroke: '#b5b0a6', 'stroke-width': .6 });
+  el(plan, 'circle', { cx, cy: 42, r: 20, fill: '#ece8e0', stroke: '#b5b0a6', 'stroke-width': .5 });
+  txt(plan, cx, 44, n, 5.4, { 'text-anchor': 'middle', 'font-weight': 500 });
+  el(plan, 'circle', { cx: cx - 6, cy: 62, r: 2, fill: '#c9a24a' }); el(plan, 'circle', { cx: cx + 6, cy: 62, r: 2, fill: '#c9a24a' });
+  txt(plan, cx - 8.5, 71, 'centro', 3, { 'text-anchor': 'middle' }); txt(plan, cx + 8.5, 71, 'rosca', 3, { 'text-anchor': 'middle' });
+});
+// enchufe
+const sk = el(plan, 'g', { 'data-c': 's9 s10' });
+el(sk, 'rect', { class: 'shape', x: 203, y: 100, width: 62, height: 62, rx: 4, fill: '#f7f6f2', stroke: '#b5b0a6', 'stroke-width': .6 });
+[[222, 118, 'N'], [246, 118, 'L'], [234, 150, 'T']].forEach(([x, y, l]) => { el(plan, 'circle', { cx: x, cy: y, r: 2.2, fill: '#c9a24a' }); txt(plan, x, y - 3.6, l, 3.4, { 'text-anchor': 'middle', 'font-weight': 500 }); });
+txt(plan, 234, 136, 'Enchufe', 5, { 'text-anchor': 'middle', 'font-weight': 500 });
+// consola
+const con = el(plan, 'g', { 'data-c': 's5 s6 s7 s8' });
+el(con, 'rect', { class: 'shape', x: 8, y: 116, width: 176, height: 50, rx: 3, fill: '#cfd3d7', stroke: '#8a9097', 'stroke-width': .6 });
+el(plan, 'path', { d: 'M8 165.5 L184 165.5', stroke: '#6b7178', 'stroke-width': 2 });
+el(plan, 'circle', { cx: 96, cy: 124, r: 3.6, fill: '#4a4f55' });
+txt(plan, 96, 146, 'Consola', 5, { 'text-anchor': 'middle', 'font-weight': 500 });
+txt(plan, 96, 153, 'cableado: ver vista desde atrás', 3.4, { 'text-anchor': 'middle' });
+// cables del plano
+const W = 1.25;
+wire(plan, 's1', BL, 'M-14 60.5 L1 60.5 C 14 60.5, 22 40.6, 31 40.6', W);
+wire(plan, 's1', BR, 'M-14 62 L1 62 C 8 62, 11.5 58, 11.5 50', W);
+wire(plan, 's2', BR, 'M11.5 24 C 11.5 19, 24 30, 31 30', W);
+wire(plan, 's3', BR, 'M18.5 67 C 18 52, 23 33, 31 31', .7);
+wire(plan, 's3', BL, 'M21.5 67 C 22 55, 25 43, 31 41.6', .7);
+wire(plan, 's4', BR, 'M47 30 C 70 70, 110 92, 124 62', W);
+wire(plan, 's4', BK, 'M47 51.2 C 75 82, 136 96, 136 62', W);
+wire(plan, 's4', BR, 'M124 62 C 124 90, 220 92, 220 62', W);
+wire(plan, 's4', BK, 'M136 62 C 140 86, 228 88, 232 62', W);
+const toCon = [['s5', BR, BX, PY(1), 93.5], ['s5', BK, AX, PY(3), 95], ['s5', BL, BX, PY(2), 96.5], ['s7', BK, BX, PY(3), 98], ['s7', BL, BX, PY(2), 99.5]];
+toCon.forEach(([s, c, x, y, xe]) => wire(plan, s, c, `M${x} ${y} C ${x === AX ? 28 : 72} ${y + (x === AX ? 18 : 0)}, ${xe} 100, ${xe} 124`, W));
+wire(plan, 's9', RD, 'M184 133 C 196 133, 200 112, 214 112 L 240 112 C 246 112, 246 114, 246 118', W);
+wire(plan, 's9', BL, 'M184 140 C 200 140, 212 118, 220 118', W);
+wire(plan, 's10', GY, 'M-14 59 L1 59 C 30 59, 30 97, 70 97 L 262 97 C 267 97, 268 100, 268 106 L 268 150 L 236.5 150', W);
+
+/* ---------- regleta ---------- */
+const reg = document.getElementById('reg');
+reg.style.setProperty('--sw-on', '2.6'); reg.style.setProperty('--hl', '1.2');
+el(reg, 'rect', { x: 0, y: -2, width: 170, height: 120, rx: 4, fill: '#e9ecef' });
+const RX = i => 37 + (i - 1) * 48;
+const GROUPS = [[1, 'Fase con fusible', 'rgba(138,75,32,.16)'], [2, 'Neutro', 'rgba(61,155,224,.16)'], [3, 'Punto X', 'rgba(31,35,40,.12)']];
+GROUPS.forEach(([i, n, f]) => { el(reg, 'rect', { x: RX(i) - 22, y: 2, width: 44, height: 112, rx: 3, fill: f }); txt(reg, RX(i), 9, n, 4.2, { 'text-anchor': 'middle', 'font-weight': 500 }); });
+const REG_A = { 1: [['Fusible (sale)', 's2', BR], ['Piloto verde', 's3', BR]], 2: [['Entrada N', 's1', BL], ['Piloto verde', 's3', BL]], 3: [['S1 · común', 's5', BK]] };
+const REG_B = { 1: [['LP1 centro', 's4', BR], ['S1 · pata II', 's5', BR]], 2: [['S1 · pata I', 's5', BL], ['S2 · polo 2', 's7', BL]], 3: [['LP1 rosca', 's4', BK], ['S2 · polo 1', 's7', BK], ['(por el toroide)', 's7', null]] };
+for (let i = 1; i <= 3; i++) {
+  const x = RX(i);
+  const na = REG_A[i].length;
+  REG_A[i].forEach(([l, s, c], k) => { const g = el(reg, 'g', { 'data-w': s }); const y = 20 + k * 6.5; const sx = na > 1 ? x + (k ? 2.6 : -2.6) : x; wire(g, s, c, `M${sx} 47 L${sx} ${28 + 6}`, 1.2).removeAttribute('data-w'); txt(g, x, y, l, 3.7, { 'text-anchor': 'middle' }); });
+  const nb = REG_B[i].filter(r => r[2]).length;
+  REG_B[i].forEach(([l, s, c], k) => { const g = el(reg, 'g', { 'data-w': s }); const y = 97 + k * 6.5; if (c) { const sx = nb > 1 ? x + (k ? 2.6 : -2.6) : x; wire(g, s, c, `M${sx} 77 L${sx} 91`, 1.2).removeAttribute('data-w'); } txt(g, x, y, l, 3.7, { 'text-anchor': 'middle' }); });
+  el(reg, 'rect', { x: x - 13, y: 44, width: 26, height: 36, rx: 2, fill: '#fbfaf6', stroke: '#9a948a', 'stroke-width': .5 });
+  el(reg, 'circle', { cx: x, cy: 51, r: 4.2, fill: '#cfc8ba', stroke: '#6d675e', 'stroke-width': .5 });
+  el(reg, 'circle', { cx: x, cy: 73, r: 4.2, fill: '#cfc8ba', stroke: '#6d675e', 'stroke-width': .5 });
+  txt(reg, x, 63.6, String(i), 4.6, { 'text-anchor': 'middle', 'font-weight': 500, fill: '#6d675e' });
+  txt(reg, x - 10, 52.4, 'A', 3, { fill: '#8a847a' }); txt(reg, x - 10, 74.4, 'B', 3, { fill: '#8a847a' });
+}
+
+/* ---------- consola desde atrás ---------- */
+const rear = document.getElementById('rear');
+rear.style.setProperty('--sw-on', '1.9'); rear.style.setProperty('--hl', '1');
+el(rear, 'rect', { x: 0, y: 0, width: 176, height: 64, rx: 2, fill: '#cfd3d7', stroke: '#8a9097', 'stroke-width': .6 });
+el(rear, 'path', { d: 'M-2 64 L178 64', stroke: '#6b7178', 'stroke-width': 1.6 });
+// S2
+const s2g = el(rear, 'g', { 'data-c': 's7 s9' });
+el(s2g, 'rect', { class: 'shape', x: 19, y: 18, width: 22, height: 26, rx: 1.5, fill: '#1d1f22', stroke: '#1d1f22', 'stroke-width': .4 });
+[[25, 24], [35, 24], [25, 38], [35, 38]].forEach(([x, y]) => el(rear, 'rect', { x: x - 1.6, y: y - .9, width: 3.2, height: 1.8, fill: '#d0a24a' }));
+txt(rear, 17, 25.2, '1 entra*', 3, { 'text-anchor': 'end' }); txt(rear, 17, 39.2, '1 sale*', 3, { 'text-anchor': 'end' });
+txt(rear, 43, 25.2, '2 entra*', 3); txt(rear, 43, 39.2, '2 sale*', 3);
+txt(rear, 30, 49.5, 'S2', 4, { 'text-anchor': 'middle', 'font-weight': 500 });
+// piloto rojo
+const prg = el(rear, 'g', { 'data-c': 's9' });
+el(prg, 'circle', { class: 'shape', cx: 34, cy: 7, r: 3.3, fill: '#e2463a', stroke: '#8a1d16', 'stroke-width': .4 });
+txt(rear, 39.5, 8.2, 'piloto rojo', 3);
+// módulo
+const mg = el(rear, 'g', { 'data-c': 's6 s8' });
+el(mg, 'rect', { class: 'shape', x: 61, y: 13, width: 62, height: 37, rx: 1.5, fill: '#1d1f22', stroke: '#1d1f22', 'stroke-width': .4 });
+txt(rear, 92, 25, 'Módulo V/A', 4, { 'text-anchor': 'middle', fill: '#e8ecef' });
+[[70, 'V'], [78, 'N'], [104, 'CT'], [112, 'CT']].forEach(([x, l]) => { el(rear, 'rect', { x: x - 1.8, y: 45, width: 3.6, height: 2.2, fill: '#d0a24a' }); txt(rear, x, 42.6, l, 2.8, { 'text-anchor': 'middle', fill: '#e8ecef' }); });
+// S1
+const s1g = el(rear, 'g', { 'data-c': 's5 s6' });
+el(s1g, 'rect', { class: 'shape', x: 147, y: 20, width: 10, height: 26, rx: 1.2, fill: '#1d1f22', stroke: '#1d1f22', 'stroke-width': .4 });
+[[26, 'I test'], [33, 'común'], [40, 'II puente']].forEach(([y, l]) => { el(rear, 'rect', { x: 150.4, y: y - .9, width: 3.2, height: 1.8, fill: '#d0a24a' }); txt(rear, 159, y + 1, l, 3); });
+txt(rear, 152, 50.5, 'S1', 4, { 'text-anchor': 'middle', 'font-weight': 500 });
+// toroide y entrada
+const tg = el(rear, 'g', { 'data-c': 's7 s8' });
+el(tg, 'circle', { class: 'shape', cx: 54, cy: 57, r: 5, fill: '#1a1a1a', stroke: '#1a1a1a', 'stroke-width': .4 });
+el(rear, 'circle', { cx: 54, cy: 57, r: 2.1, fill: '#cfd3d7' });
+txt(rear, 54, 71.5, 'toroide', 3.2, { 'text-anchor': 'middle', class: 'tm', fill: null });
+el(rear, 'ellipse', { cx: 92, cy: 62.5, rx: 6, ry: 1.8, fill: '#4a4f55' });
+txt(rear, 92, 71.5, 'cables desde la caja', 3.2, { 'text-anchor': 'middle', class: 'tm', fill: null });
+txt(rear, -17, 61.5, 'al enchufe', 3.2, { class: 'tm', fill: null });
+// cables traseros
+const RW = 1.05;
+wire(rear, 's5', BR, 'M88.6 62 C 120 60, 138 40, 152 40', RW);
+wire(rear, 's5', BK, 'M90 62 C 122 60, 138 33, 152 33', RW);
+wire(rear, 's5', BL, 'M91.4 62 C 128 60, 136 26, 152 26', RW);
+wire(rear, 's6', BK, 'M151 34 C 138 58, 80 59, 70 47', .6);
+wire(rear, 's6', BL, 'M151 27 C 140 61, 88 61, 78 47', .6);
+wire(rear, 's7', BK, 'M92.8 62 C 80 66, 62 57, 54 57 C 44 57, 22 36, 25 24', RW);
+wire(rear, 's7', BL, 'M94.2 62 C 60 64, 46 30, 35 24', RW);
+wire(rear, 's8', CT, 'M57 53 C 66 49, 100 52, 104 47', .55);
+wire(rear, 's8', CT, 'M58.5 55 C 70 55, 110 55, 112 47', .55);
+wire(rear, 's9', RD, 'M25 38 L25 53 L-14 53', RW);
+wire(rear, 's9', BL, 'M35 38 L35 57 L-14 57', RW);
+wire(rear, 's9', PL, 'M31.5 8 C 22 10, 19 30, 25 38', .5);
+wire(rear, 's9', PL, 'M36.5 8 C 44 10, 41 30, 35 38', .5);
+
+/* ---------- navegación ---------- */
+const SVGS = [plan, reg, rear];
+let cur = 0, done = new Set();
+try { JSON.parse(localStorage.getItem('cableado-banco-v2-done') || '[]').forEach(i => done.add(i)); } catch (e) {}
+function save() { try { localStorage.setItem('cableado-banco-v2-done', JSON.stringify([...done])); } catch (e) {} }
+const nav = document.getElementById('nav'), det = document.getElementById('detail');
+STEPS.forEach((s, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'stepbtn'; b.id = 'st' + i;
+  b.innerHTML = '<span class="n">' + i + '</span><span></span><span class="tick" aria-hidden="true"></span>';
+  b.children[1].textContent = s.t; b.addEventListener('click', () => go(i)); nav.appendChild(b);
+});
+function paint() {
+  STEPS.forEach((s, i) => { const b = document.getElementById('st' + i); b.toggleAttribute('aria-current', false); if (i === cur) b.setAttribute('aria-current', 'step'); b.lastChild.textContent = done.has(i) ? '✓ hecho' : ''; });
+}
+function go(i) {
+  cur = Math.max(0, Math.min(STEPS.length - 1, i)); const id = 's' + cur;
+  const hasWires = SVGS.some(s => s.querySelector('[data-w~="' + id + '"]'));
+  SVGS.forEach(svg => {
+    svg.classList.toggle('focus', hasWires);
+    svg.querySelectorAll('[data-w]').forEach(e => e.classList.toggle('on', e.getAttribute('data-w').split(' ').includes(id)));
+    svg.querySelectorAll('[data-c]').forEach(e => e.classList.toggle('on', e.getAttribute('data-c').split(' ').includes(id)));
+  });
+  const s = STEPS[cur];
+  det.innerHTML = '';
+  const h = document.createElement('h3'); h.textContent = cur + '. ' + s.t; det.appendChild(h);
+  const ul = document.createElement('ul'); s.b.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }); det.appendChild(ul);
+  const lab = document.createElement('label'); lab.className = 'done';
+  const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'done-cb'; cb.checked = done.has(cur);
+  cb.addEventListener('change', () => { cb.checked ? done.add(cur) : done.delete(cur); save(); paint(); });
+  lab.appendChild(cb); lab.appendChild(document.createTextNode(' Paso terminado')); det.appendChild(lab);
+  const row = document.createElement('div'); row.className = 'row';
+  const p = document.createElement('button'); p.className = 'btn'; p.type = 'button'; p.textContent = 'Anterior'; p.disabled = cur === 0; p.onclick = () => go(cur - 1);
+  const n = document.createElement('button'); n.className = 'btn'; n.type = 'button'; n.textContent = 'Siguiente'; n.disabled = cur === STEPS.length - 1; n.onclick = () => go(cur + 1);
+  row.appendChild(p); row.appendChild(n); det.appendChild(row);
+  paint();
+}
+let start = 0; while (done.has(start) && start < STEPS.length - 1) start++;
+go(start);
+})();
+</script>
+
+</body></html>
